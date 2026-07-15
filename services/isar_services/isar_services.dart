@@ -11,6 +11,7 @@ import '../../cache/entities/categories/category_image_entity.dart';
 import '../../cache/entities/cash/cash_tray_entity.dart';
 import '../../cache/entities/cash/money_count_entity.dart';
 import '../../cache/entities/cash/money_count_list_entity.dart';
+import '../../cache/entities/production_order/production_order_entity.dart';
 
 late final Isar isar;
 
@@ -28,7 +29,8 @@ class IsarDbService {
         CategoryImageEntitySchema,
         CashTrayEntitySchema,
         MoneyCountEntitySchema,
-        MoneyCountListEntitySchema
+        MoneyCountListEntitySchema,
+        ProductionOrderEntitySchema,
       ],
       directory: dir.path,
       inspector: false,
@@ -48,6 +50,7 @@ class IsarDbService {
       await isar.categoryImageEntitys.clear();
       await isar.cashTrayEntitys.clear();
       await isar.moneyCountEntitys.clear();
+      await isar.productionOrderEntitys.clear();
       await isar.moneyCountListEntitys.clear();
     });
     print("All cache data cleared successfully");

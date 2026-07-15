@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:isar/isar.dart';
 import '../../../services/isar_services/isar_services.dart';
 import 'production_order_entity.dart';
 

@@ -59,7 +59,7 @@ class _ChangeCustomerDialogState extends State<ChangeCustomerDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: LocaleText('change_customer', style: textTitleStyle),
+      title: LocaleText('change_customer', style: textNormalStyle.copyWith(fontWeight: FontWeight.bold, fontSize: 18)),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -100,18 +100,18 @@ class _ChangeCustomerDialogState extends State<ChangeCustomerDialog> {
         ),
       ),
       actions: [
-        CustomButton(
-          onTap: () => Navigator.pop(context),
-          widget: LocaleText('cancel', style: textNormalStyle.copyWith(color: kWhiteColor)),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: LocaleText('cancel', style: textNormalStyle.copyWith(color: kWhiteColor)),
         ),
-        CustomButton(
-          onTap: selectedCustomerId.isNotEmpty && selectedCustomerId != (widget.currentOrder['customer_id'] ?? widget.currentOrder['customerId'])
+        TextButton(
+          onPressed: (selectedCustomerId.isNotEmpty && selectedCustomerId != (widget.currentOrder['customer_id'] ?? widget.currentOrder['customerId']))
               ? () {
                   Navigator.pop(context);
                   widget.onConfirm(selectedCustomerId);
                 }
               : null,
-          widget: LocaleText('confirm', style: textNormalStyle.copyWith(color: kWhiteColor)),
+          child: LocaleText('confirm', style: textNormalStyle.copyWith(color: kWhiteColor)),
         ),
       ],
     );
@@ -171,7 +171,7 @@ class _ChangeSalesmanDialogState extends State<ChangeSalesmanDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: LocaleText('change_salesman', style: textTitleStyle),
+      title: LocaleText('change_salesman', style: textNormalStyle.copyWith(fontWeight: FontWeight.bold, fontSize: 18)),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -210,18 +210,18 @@ class _ChangeSalesmanDialogState extends State<ChangeSalesmanDialog> {
         ),
       ),
       actions: [
-        CustomButton(
-          onTap: () => Navigator.pop(context),
-          widget: LocaleText('cancel', style: textNormalStyle.copyWith(color: kWhiteColor)),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: LocaleText('cancel', style: textNormalStyle.copyWith(color: kWhiteColor)),
         ),
-        CustomButton(
-          onTap: selectedEmployeeId.isNotEmpty && selectedEmployeeId != (widget.currentOrder['sale_employee_id'] ?? widget.currentOrder['saleEmployeeId'])
+        TextButton(
+          onPressed: (selectedEmployeeId.isNotEmpty && selectedEmployeeId != (widget.currentOrder['sale_employee_id'] ?? widget.currentOrder['saleEmployeeId']))
               ? () {
                   Navigator.pop(context);
                   widget.onConfirm(selectedEmployeeId);
                 }
               : null,
-          widget: LocaleText('confirm', style: textNormalStyle.copyWith(color: kWhiteColor)),
+          child: LocaleText('confirm', style: textNormalStyle.copyWith(color: kWhiteColor)),
         ),
       ],
     );
@@ -281,7 +281,7 @@ class _ApplyDiscountDialogState extends State<ApplyDiscountDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: LocaleText('apply_discount', style: textTitleStyle),
+      title: LocaleText('apply_discount', style: textNormalStyle.copyWith(fontWeight: FontWeight.bold, fontSize: 18)),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -323,18 +323,18 @@ class _ApplyDiscountDialogState extends State<ApplyDiscountDialog> {
         ),
       ),
       actions: [
-        CustomButton(
-          onTap: () => Navigator.pop(context),
-          widget: LocaleText('cancel', style: textNormalStyle.copyWith(color: kWhiteColor)),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: LocaleText('cancel', style: textNormalStyle.copyWith(color: kWhiteColor)),
         ),
-        CustomButton(
-          onTap: selectedDiscountId.isNotEmpty
+        TextButton(
+          onPressed: selectedDiscountId.isNotEmpty
               ? () {
                   Navigator.pop(context);
                   widget.onConfirm(selectedDiscountId);
                 }
               : null,
-          widget: LocaleText('apply', style: textNormalStyle.copyWith(color: kWhiteColor)),
+          child: LocaleText('apply', style: textNormalStyle.copyWith(color: kWhiteColor)),
         ),
       ],
     );

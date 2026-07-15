@@ -1,6 +1,6 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import '../cache/entities/production_order/production_order_cache.dart';
-import '../services/api_services.dart';
 
 /// Repository for production order operations with custom fields support.
 /// 
@@ -8,15 +8,12 @@ import '../services/api_services.dart';
 class ProductionOrderRepository {
   final Dio _dio;
   final ProductionOrderCache _cache;
-  final ApiServices _apiServices;
 
   ProductionOrderRepository({
     required Dio dio,
     ProductionOrderCache? cache,
-    ApiServices? apiServices,
   })  : _dio = dio,
-        _cache = cache ?? ProductionOrderCache(),
-        _apiServices = apiServices ?? ApiServices();
+        _cache = cache ?? ProductionOrderCache();
 
   /// Get all production orders for a branch with custom fields.
   /// 
@@ -114,7 +111,7 @@ class ProductionOrderRepository {
     final customFields = productionOrder['customFields'];
     if (customFields == null) return {};
     if (customFields is Map) return customFields.cast<String, dynamic>();
-    if (customFields is String) {
+    if (customFields is String && customFields.isNotEmpty) {
       try {
         return Map<String, dynamic>.from(
           jsonDecode(customFields) as Map,
@@ -196,6 +193,3 @@ class ProductionOrderRepository {
     return true;
   }
 }
-
-// Import jsonDecode from dart:convert
-import 'dart:convert';

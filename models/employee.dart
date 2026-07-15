@@ -76,6 +76,16 @@ class Employee {
     isSalesman = _coerceBool(map['isSalesman'] ?? map['is_salesman']);
   }
 
+  /// Get full employee name (firstName + surName)
+  String? get employeeName {
+    final first = (firstName ?? '').trim();
+    final last = (surName ?? '').trim();
+    if (first.isEmpty && last.isEmpty) return null;
+    if (first.isEmpty) return last;
+    if (last.isEmpty) return first;
+    return '$first $last';
+  }
+
   static bool? _coerceBool(dynamic v) {
     if (v == null) return null;
     if (v is bool) return v;
