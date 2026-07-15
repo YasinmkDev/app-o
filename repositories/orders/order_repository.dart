@@ -472,4 +472,212 @@ class OrderRepository {
       rethrow;
     }
   }
+
+  // ============================================================================
+  // NEW ORDER MANAGEMENT OPERATIONS (v1.3.00+)
+  // ============================================================================
+
+  /// Changes the customer assigned to an order and reapplies pricing/discount rules.
+  ///
+  /// [orderId] - ID of the order to update
+  /// [customerId] - ID of the new customer
+  ///
+  /// Returns a Map containing:
+  /// - `isSuccessful`: bool indicating success
+  /// - `data`: Updated order data with recalculated totals
+  /// - `message`: Optional message from the API
+  Future<Map<String, dynamic>> changeCustomer({
+    required dynamic orderId,
+    required dynamic customerId,
+  }) async {
+    final url = '/sale-orders/ChangeCustomer';
+    try {
+      final r = await _dio.post(
+        url,
+        data: _body({
+          'orderId': orderId,
+          'customerId': customerId,
+        }),
+      );
+      final m = _asJson<Map<String, dynamic>>(r.data);
+      return {
+        'isSuccessful': m['isSuccessful'] ?? false,
+        'data': m['data'] ?? {},
+        'message': m['message'] ?? '',
+      };
+    } catch (e) {
+      await _saveLog('ERROR', 'POST $url', e);
+      rethrow;
+    }
+  }
+
+  /// Changes the salesperson assigned to an order without changing the table waiter.
+  ///
+  /// [orderId] - ID of the order to update
+  /// [saleEmployeeId] - ID of the new salesperson
+  ///
+  /// Returns a Map containing:
+  /// - `isSuccessful`: bool indicating success
+  /// - `data`: Updated order data
+  /// - `message`: Optional message from the API
+  Future<Map<String, dynamic>> changeSalesman({
+    required dynamic orderId,
+    required dynamic saleEmployeeId,
+  }) async {
+    final url = '/sale-orders/ChangeSalesman';
+    try {
+      final r = await _dio.post(
+        url,
+        data: _body({
+          'orderId': orderId,
+          'saleEmployeeId': saleEmployeeId,
+        }),
+      );
+      final m = _asJson<Map<String, dynamic>>(r.data);
+      return {
+        'isSuccessful': m['isSuccessful'] ?? false,
+        'data': m['data'] ?? {},
+        'message': m['message'] ?? '',
+      };
+    } catch (e) {
+      await _saveLog('ERROR', 'POST $url', e);
+      rethrow;
+    }
+  }
+
+  /// Applies a configured discount to an order using the existing discount engine.
+  ///
+  /// [orderId] - ID of the order
+  /// [discountId] - ID of the discount to apply
+  ///
+  /// Returns a Map containing:
+  /// - `isSuccessful`: bool indicating success
+  /// - `data`: Updated order with discount line and recalculated totals
+  /// - `message`: Optional message from the API
+  Future<Map<String, dynamic>> applyDiscount({
+    required dynamic orderId,
+    required dynamic discountId,
+  }) async {
+    final url = '/sale-orders/ApplyDiscount';
+    try {
+      final r = await _dio.post(
+        url,
+        data: _body({
+          'orderId': orderId,
+          'discountId': discountId,
+        }),
+      );
+      final m = _asJson<Map<String, dynamic>>(r.data);
+      return {
+        'isSuccessful': m['isSuccessful'] ?? false,
+        'data': m['data'] ?? {},
+        'message': m['message'] ?? '',
+      };
+    } catch (e) {
+      await _saveLog('ERROR', 'POST $url', e);
+      rethrow;
+    }
+  }
+
+  /// Adds a generic product to an order with complete pricing, tax, and cost information.
+  ///
+  /// [orderId] - ID of the order
+  /// [name] - Product name
+  /// [quantity] - Quantity
+  /// [price] - Unit price (optional, can be calculated)
+  /// [priceWithTax] - Price including tax (optional)
+  /// [description] - Product description (optional)
+  /// [taxId] - Tax classification ID (optional)
+  /// [menuCategoryId] - Menu category ID (optional)
+  /// [cost] - Product cost (optional)
+  /// [barcode] - Product barcode (optional)
+  /// [upcSku] - UPC/SKU identifier (optional)
+  /// [customerSplit] - Customer split identifier (optional)
+  ///
+  /// Returns a Map containing:
+  /// - `isSuccessful`: bool indicating success
+  /// - `data`: Updated order with new line and recalculated totals
+  /// - `message`: Optional message from the API
+  /// 
+  /// **Note**: System parameters are reloaded from the order's company and branch context
+  /// to ensure pricing calculations match the configured rules.
+  Future<Map<String, dynamic>> addGenericProduct({
+    required dynamic orderId,
+    required String name,
+    required double quantity,
+    double? price,
+    double? priceWithTax,
+    String? description,
+    dynamic taxId,
+    dynamic menuCategoryId,
+    double? cost,
+    String? barcode,
+    String? upcSku,
+    String? customerSplit,
+  }) async {
+    final url = '/sale-orders/AddGenericProduct';
+    try {
+      final body = {
+        'orderId': orderId,
+        'name': name,
+        'quantity': quantity,
+      };
+      if (price != null) body['price'] = price;
+      if (priceWithTax != null) body['priceWithTax'] = priceWithTax;
+      if (description != null && description.isNotEmpty) {
+        body['description'] = description;
+      }
+      if (taxId != null) body['taxId'] = taxId;
+      if (menuCategoryId != null) body['menuCategoryId'] = menuCategoryId;
+      if (cost != null) body['cost'] = cost;
+      if (barcode != null && barcode.isNotEmpty) body['barcode'] = barcode;
+      if (upcSku != null && upcSku.isNotEmpty) body['upcSku'] = upcSku;
+      if (customerSplit != null && customerSplit.isNotEmpty) {
+        body['customerSplit'] = customerSplit;
+      }
+
+      final r = await _dio.post(url, data: _body(body));
+      final m = _asJson<Map<String, dynamic>>(r.data);
+      return {
+        'isSuccessful': m['isSuccessful'] ?? false,
+        'data': m['data'] ?? {},
+        'message': m['message'] ?? '',
+      };
+    } catch (e) {
+      await _saveLog('ERROR', 'POST $url', e);
+      rethrow;
+    }
+  }
+
+  /// Removes an order line with optional deletion report.
+  ///
+  /// [orderLineId] - ID of the order line to remove
+  /// [reason] - Reason for removal
+  /// [printDeletionReport] - Flag to print deletion report (optional, defaults to false)
+  /// [context] - BuildContext (kept for compatibility)
+  ///
+  /// Returns the API response as a Map.
+  Future<Map<String, dynamic>> removeOrderLineWithReport({
+    required dynamic orderLineId,
+    required dynamic reason,
+    bool printDeletionReport = false,
+    BuildContext? context,
+  }) async {
+    final url = '/sale-orders/RemoveOrderline';
+    try {
+      final r = await _dio.post(url,
+          queryParameters: _q({
+            'orderLineId': orderLineId,
+            'reason': reason,
+            'printDeletionReport': printDeletionReport,
+          }));
+
+      return r.data is Map
+          ? r.data as Map<String, dynamic>
+          : {'isSuccessful': false, 'data': r.data};
+    } catch (e) {
+      await _saveLog('ERROR', 'DELETE $url', e);
+      rethrow;
+    }
+  }
 }

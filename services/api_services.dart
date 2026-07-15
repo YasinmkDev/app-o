@@ -2089,3 +2089,160 @@ Future<DateTime?> _fetchLastUpdateDate(String url) async {
     return null; // Silent fail, assume no date so we might force fetch if local is empty
   }
 }
+
+// ---------------------------------------------------------------------------
+// NEW ORDER MANAGEMENT ENDPOINTS (v1.3.00+)
+// ---------------------------------------------------------------------------
+
+/// Changes the customer assigned to an order and reapplies pricing/discount rules.
+Future<Map<String, dynamic>> changeCustomerOrder(
+  dynamic orderId,
+  dynamic customerId,
+) async {
+  final url = '/sale-orders/ChangeCustomer';
+  try {
+    final r = await dio.post(
+      url,
+      data: {
+        'orderId': orderId,
+        'customerId': customerId,
+      },
+    );
+    final m = r.data is Map ? r.data as Map<String, dynamic> : {};
+    return {
+      'isSuccessful': m['isSuccessful'] ?? false,
+      'data': m['data'] ?? {},
+      'message': m['message'] ?? '',
+    };
+  } catch (e) {
+    await saveLog('ERROR', 'POST $url', e);
+    rethrow;
+  }
+}
+
+/// Changes the salesperson assigned to an order.
+Future<Map<String, dynamic>> changeSalesmanOrder(
+  dynamic orderId,
+  dynamic saleEmployeeId,
+) async {
+  final url = '/sale-orders/ChangeSalesman';
+  try {
+    final r = await dio.post(
+      url,
+      data: {
+        'orderId': orderId,
+        'saleEmployeeId': saleEmployeeId,
+      },
+    );
+    final m = r.data is Map ? r.data as Map<String, dynamic> : {};
+    return {
+      'isSuccessful': m['isSuccessful'] ?? false,
+      'data': m['data'] ?? {},
+      'message': m['message'] ?? '',
+    };
+  } catch (e) {
+    await saveLog('ERROR', 'POST $url', e);
+    rethrow;
+  }
+}
+
+/// Applies a configured discount to an order.
+Future<Map<String, dynamic>> applyDiscountOrder(
+  dynamic orderId,
+  dynamic discountId,
+) async {
+  final url = '/sale-orders/ApplyDiscount';
+  try {
+    final r = await dio.post(
+      url,
+      data: {
+        'orderId': orderId,
+        'discountId': discountId,
+      },
+    );
+    final m = r.data is Map ? r.data as Map<String, dynamic> : {};
+    return {
+      'isSuccessful': m['isSuccessful'] ?? false,
+      'data': m['data'] ?? {},
+      'message': m['message'] ?? '',
+    };
+  } catch (e) {
+    await saveLog('ERROR', 'POST $url', e);
+    rethrow;
+  }
+}
+
+/// Adds a generic product to an order with complete pricing and tax information.
+Future<Map<String, dynamic>> addGenericProductOrder({
+  required dynamic orderId,
+  required String name,
+  required double quantity,
+  double? price,
+  double? priceWithTax,
+  String? description,
+  dynamic taxId,
+  dynamic menuCategoryId,
+  double? cost,
+  String? barcode,
+  String? upcSku,
+  String? customerSplit,
+}) async {
+  final url = '/sale-orders/AddGenericProduct';
+  try {
+    final body = {
+      'orderId': orderId,
+      'name': name,
+      'quantity': quantity,
+    };
+    if (price != null) body['price'] = price;
+    if (priceWithTax != null) body['priceWithTax'] = priceWithTax;
+    if (description != null && description.isNotEmpty) {
+      body['description'] = description;
+    }
+    if (taxId != null) body['taxId'] = taxId;
+    if (menuCategoryId != null) body['menuCategoryId'] = menuCategoryId;
+    if (cost != null) body['cost'] = cost;
+    if (barcode != null && barcode.isNotEmpty) body['barcode'] = barcode;
+    if (upcSku != null && upcSku.isNotEmpty) body['upcSku'] = upcSku;
+    if (customerSplit != null && customerSplit.isNotEmpty) {
+      body['customerSplit'] = customerSplit;
+    }
+
+    final r = await dio.post(url, data: body);
+    final m = r.data is Map ? r.data as Map<String, dynamic> : {};
+    return {
+      'isSuccessful': m['isSuccessful'] ?? false,
+      'data': m['data'] ?? {},
+      'message': m['message'] ?? '',
+    };
+  } catch (e) {
+    await saveLog('ERROR', 'POST $url', e);
+    rethrow;
+  }
+}
+
+/// Removes an order line with optional deletion report.
+/// Updated to support the new printDeletionReport flag.
+Future<Map<String, dynamic>> removeOrderLineWithReport(
+  dynamic orderLineId,
+  dynamic reason, {
+  bool printDeletionReport = false,
+}) async {
+  final url = '/sale-orders/RemoveOrderline';
+  try {
+    final r = await dio.post(
+      url,
+      queryParameters: q({
+        'orderLineId': orderLineId,
+        'reason': reason,
+        'printDeletionReport': printDeletionReport,
+      }),
+    );
+    return r.data is Map
+        ? r.data as Map<String, dynamic>
+        : {'isSuccessful': false, 'data': r.data};
+  } catch (e) {
+    await saveLog('ERROR', 'DELETE $url', e);
+    rethrow;
+  }
+}
