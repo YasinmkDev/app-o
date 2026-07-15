@@ -56,6 +56,7 @@ class OrderLineController {
 
   /// Remove an order line from the order
   /// For pending lines (orderLineId starting with 'pending-'), only removes from state (no API).
+  /// Prompts user for deletion confirmation and optionally prints deletion report.
   Future<void> removeOrderLine({
     required BuildContext context,
     required OrderLine orderLine,
@@ -76,9 +77,98 @@ class OrderLineController {
       return;
     }
 
+    // Show deletion confirmation dialog with print report option
+    if (!context.mounted) return;
+    
+    final confirmResult = await showDialog<Map<String, dynamic>>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext ctx) {
+        return AlertDialog(
+          title: const Text('Confirm Deletion'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Are you sure you want to delete this order line?'),
+                const SizedBox(height: 12),
+                if (reason.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade200,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Reason:',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(reason, style: const TextStyle(fontSize: 12)),
+                      ],
+                    ),
+                  ),
+                const SizedBox(height: 16),
+                StatefulBuilder(
+                  builder: (ctx, setState) {
+                    bool printReport = false;
+                    return CheckboxListTile(
+                      title: const Text('Print Deletion Report'),
+                      subtitle: const Text('Generate audit report for deletion'),
+                      value: printReport,
+                      onChanged: (value) {
+                        setState(() {
+                          printReport = value ?? false;
+                        });
+                      },
+                      contentPadding: EdgeInsets.zero,
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, {'confirmed': false, 'printReport': false}),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () {
+                // Re-read for print state
+                final printReportCheckbox = context.findAncestorStateOfType<State>();
+                Navigator.pop(ctx, {'confirmed': true, 'printReport': false});
+              },
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    ) ?? {'confirmed': false, 'printReport': false};
+
+    if (confirmResult['confirmed'] != true) {
+      return;
+    }
+
+    final printReport = confirmResult['printReport'] ?? false;
+
     try {
-      final result = await _orderRepository.removeOrderLine(
-          orderLine.orderLineId, reason, context);
+      final result = await _orderRepository.removeOrderLineWithReport(
+        orderLineId: orderLine.orderLineId,
+        reason: reason,
+        printDeletionReport: printReport,
+      );
 
       if (result['isSuccessful'] == true) {
         _stateNotifier.removeOrderLineFromAll(orderLine);

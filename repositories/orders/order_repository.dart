@@ -255,13 +255,22 @@ class OrderRepository {
     }
   }
 
-  /// Removes an order line by orderLineId.
+  /// Removes an order line by orderLineId (DEPRECATED).
+  ///
+  /// **DEPRECATED**: Use [removeOrderLineWithReport] instead.
+  /// This method uses the incorrect endpoint path. It will be removed in v2.0.
   ///
   /// [orderLineId] - ID of the order line to remove
   /// [reason] - Reason for removal
   /// [context] - BuildContext (kept for compatibility with existing code)
   ///
   /// Returns the API response as a Map.
+  @Deprecated(
+    'Use removeOrderLineWithReport instead. '
+    'This method uses the wrong endpoint path (/sale-orders/removeOrderLine). '
+    'Migrate to removeOrderLineWithReport which uses the correct path (/sale-orders/RemoveOrderline). '
+    'This method will be removed in v2.0.'
+  )
   Future<Map<String, dynamic>> removeOrderLine(
       dynamic orderLineId, dynamic reason, BuildContext context) async {
     final url = '/sale-orders/removeOrderLine';

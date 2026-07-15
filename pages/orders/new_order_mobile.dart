@@ -7092,12 +7092,17 @@ class _NewOrderMobileScreenState extends ConsumerState<NewOrderMobileScreen>
                     onNumPadToggle: (index) {},
                     onRemoveModifier: (modifierId, orderLineId) async {
                       // Fallback: treat modifier removal as order line update via existing flow.
-                      await _orderRepository.removeOrderLine(
-                        orderLineId,
-                        "Removing modifier",
-                        context,
-                      );
-                      calculateTotalAndSubTotal();
+                      try {
+                        await _orderRepository.removeOrderLineWithReport(
+                          orderLineId: orderLineId,
+                          reason: "Removing modifier",
+                          printDeletionReport: false,
+                        );
+                        calculateTotalAndSubTotal();
+                      } catch (e) {
+                        await LogService().log('ERROR', 
+                            'Failed to remove modifier: ${e.toString()}');
+                      }
                     },
                     onAddSurcharge: () async {
                       List? surcharges = await getAllSurchargesByBranch()

@@ -629,9 +629,86 @@ class _NewOrderScreenState extends ConsumerState<NewOrderScreen> {
 
   // Helper function to handle remove order line with success/error handling (with splitList support)
   Future<void> handleRemoveOrderLine(OrderLine orderLine, String reason) async {
+    // Show deletion confirmation dialog
+    if (!context.mounted) return;
+    
+    bool printReport = false;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          title: const Text('Confirm Deletion'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Are you sure you want to delete this order line?'),
+                const SizedBox(height: 12),
+                if (reason.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade200,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Reason:',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(reason, style: const TextStyle(fontSize: 12)),
+                      ],
+                    ),
+                  ),
+                const SizedBox(height: 16),
+                CheckboxListTile(
+                  title: const Text('Print Deletion Report'),
+                  subtitle: const Text('Generate audit report for deletion'),
+                  value: printReport,
+                  onChanged: (value) {
+                    setState(() {
+                      printReport = value ?? false;
+                    });
+                  },
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Delete'),
+            ),
+          ],
+        ),
+      ),
+    ) ?? false;
+
+    if (!confirmed) return;
+
     try {
-      final result = await _orderRepository.removeOrderLine(
-          orderLine.orderLineId, reason, context);
+      final result = await _orderRepository.removeOrderLineWithReport(
+        orderLineId: orderLine.orderLineId,
+        reason: reason,
+        printDeletionReport: printReport,
+      );
 
       if (result['isSuccessful'] == true) {
         // Remove via controller state (this handles both posOrderLines and splitLists)
